@@ -1,0 +1,73 @@
+{
+    "security_groups": {
+        "web-tier-sg": {
+            "description": "Web tier security group",
+            "ingress": [
+                {
+                    "description": "HTTPS from ALB",
+                    "from_port": 443,
+                    "to_port": 443,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["10.0.0.0/16"]
+                },
+                {
+                    "description": "HTTP from ALB",
+                    "from_port": 80,
+                    "to_port": 80,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["10.0.0.0/16"]
+                }
+            ],
+            "egress": [
+                {
+                    "description": "To App Tier",
+                    "from_port": 8080,
+                    "to_port": 8080,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["10.0.1.0/24"]
+                },
+                {
+                    "description": "HTTPS for updates",
+                    "from_port": 443,
+                    "to_port": 443,
+                    "protocol": "tcp",
+                    "cidr_blocks": ["0.0.0.0/0"]
+                }
+            ]
+        },
+        "app-tier-sg": {
+            "description": "Application tier security group",
+            "ingress": [
+                {
+                    "description": "From Web Tier",
+                    "from_port": 8080,
+                    "to_port": 8080,
+                    "protocol": "tcp",
+                    "security_groups": ["web-tier-sg"]
+                }
+            ],
+            "egress": [
+                {
+                    "description": "To DB Tier",
+                    "from_port": 5432,
+                    "to_port": 5432,
+                    "protocol": "tcp",
+                    "security_groups": ["db-tier-sg"]
+                }
+            ]
+        },
+        "db-tier-sg": {
+            "description": "Database tier security group",
+            "ingress": [
+                {
+                    "description": "From App Tier",
+                    "from_port": 5432,
+                    "to_port": 5432,
+                    "protocol": "tcp",
+                    "security_groups": ["app-tier-sg"]
+                }
+            ],
+            "egress": []
+        }
+    }
+}
